@@ -78,6 +78,12 @@ describe('renderInline', () => {
     expect(spansText(inlineOf('a  \nb'))).toContain('\n')
   })
 
+  it('soft line break jadi spasi, bukan newline', () => {
+    const out = spansText(inlineOf('satu\ndua'))
+    expect(out).toBe('satu dua')
+    expect(out).not.toContain('\n')
+  })
+
   it('inline html dibuang', () => {
     expect(spansText(inlineOf('a <br> b'))).not.toContain('<br>')
   })

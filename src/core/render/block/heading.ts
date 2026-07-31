@@ -32,7 +32,10 @@ export function renderHeading(node: Heading, ctx: RenderContext): Line[] {
       ...lines.map((line) => stringWidth(spansText(line.spans)) - ctx.indent),
     )
     const width = Math.max(1, Math.min(innerWidth(ctx), longest))
-    out.push(rawLine([{ text: '─'.repeat(width), style: ctx.theme.headingRule }], ctx, 'heading'))
+    // Garis tebal untuk h1, tipis untuk h2, supaya hierarki tetap terbaca
+    // walau terminalnya tanpa warna.
+    const glyph = depth === 1 ? '━' : '─'
+    out.push(rawLine([{ text: glyph.repeat(width), style: ctx.theme.headingRule }], ctx, 'heading'))
   }
 
   out.push(blankLine())

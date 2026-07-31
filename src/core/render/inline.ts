@@ -16,7 +16,9 @@ function withHref(spans: Span[], href: string): Span[] {
 function renderNode(node: PhrasingContent, ctx: InlineContext, base: Style): Span[] {
   switch (node.type) {
     case 'text':
-      return [{ text: node.value, style: base }]
+      // Soft line break di sumber markdown bukan pemisah baris — teks harus
+      // di-reflow sesuai lebar terminal, bukan mengikuti lipatan file aslinya.
+      return [{ text: node.value.replace(/[ \t]*\n[ \t]*/g, ' '), style: base }]
 
     case 'strong':
       return renderChildren(node.children, ctx, { ...base, bold: true })

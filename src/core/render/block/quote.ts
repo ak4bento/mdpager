@@ -35,7 +35,10 @@ export function renderQuote(node: Blockquote, ctx: RenderContext): Line[] {
       }
       content.push(span)
     }
-    return { ...line, kind: 'quote' as const, spans: [...outerPad, bar, ...content] }
+    const meaningful = content.filter((span) => span.text !== '')
+    // Baris kosong di dalam kutipan hanya menampilkan bar tanpa spasi menggantung.
+    const barSpan = meaningful.length === 0 ? { ...bar, text: bar.text.trimEnd() } : bar
+    return { ...line, kind: 'quote' as const, spans: [...outerPad, barSpan, ...meaningful] }
   })
 
   out.push(blankLine())
