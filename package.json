@@ -1,6 +1,6 @@
 {
   "name": "mdpager",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Read markdown files in the terminal with a proper TUI pager",
   "type": "module",
   "bin": {
