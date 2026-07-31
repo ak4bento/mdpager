@@ -328,6 +328,17 @@ async function main(): Promise<void> {
   else await runTui(path, options, theme)
 }
 
+/**
+ * Konsumen pipa yang berhenti lebih awal — `mdr besar.md | head -5` — menutup
+ * stdout sebelum kita selesai menulis, dan Node memunculkannya sebagai EPIPE.
+ * Perilaku Unix yang benar adalah keluar diam-diam, seperti `git log | head`,
+ * bukan menumpahkan stack trace ke layar pengguna.
+ */
+process.stdout.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EPIPE') process.exit(0)
+  throw error
+})
+
 try {
   await main()
 } catch (error) {

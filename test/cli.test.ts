@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -110,5 +110,48 @@ describe('cli', () => {
     const result = await runCli([FIXTURE, '--theme', 'light'])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain('Kitchen Sink')
+  }, 60_000)
+})
+
+describe('konsumen pipa menutup lebih awal', () => {
+  /** Dokumen yang hasil render-nya jauh melebihi buffer pipa 64 KB. */
+  function bigDocument(): string {
+    const dir = mkdtempSync(join(tmpdir(), 'mdr-epipe-'))
+    const path = join(dir, 'besar.md')
+    const parts: string[] = []
+    for (let i = 0; i < 800; i++) {
+      parts.push(`## Bagian ${i}\n\nParagraf isi nomor ${i} yang cukup panjang untuk mengisi buffer.\n`)
+    }
+    writeFileSync(path, parts.join('\n'))
+    return path
+  }
+
+  /**
+   * Menutup stdout anak segera, meniru `mdr besar.md | head -5`. Tanpa
+   * penanganan EPIPE, Node melempar unhandled error dan mencetak stack trace —
+   * padahal tool Unix seharusnya keluar diam-diam.
+   */
+  function runWithClosedStdout(path: string): Promise<{ code: number | null; stderr: string }> {
+    return new Promise((done) => {
+      const child = spawn('npx', ['tsx', 'src/cli.ts', path, '--plain', '--width', '70'], {
+        env: { ...process.env, NO_COLOR: '1' },
+      })
+      let stderr = ''
+      child.stderr.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString()
+      })
+      child.stdout.destroy()
+      child.on('close', (code) => {
+        done({ code, stderr })
+      })
+    })
+  }
+
+  it('keluar tanpa EPIPE dan tanpa stack trace', async () => {
+    const { code, stderr } = await runWithClosedStdout(bigDocument())
+    expect(stderr).not.toContain('EPIPE')
+    expect(stderr).not.toContain('Unhandled')
+    expect(stderr).not.toMatch(/^\s+at /m)
+    expect(code).toBe(0)
   }, 60_000)
 })
