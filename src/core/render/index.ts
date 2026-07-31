@@ -3,6 +3,7 @@ import { stringWidth } from '../measure.js'
 import type { Theme } from '../theme.js'
 import type { Doc, Heading, Line, LinkTarget } from '../types.js'
 import { blankLine, type RenderContext } from './context.js'
+import { renderCode } from './block/code.js'
 import { collectFootnotes, renderFootnotes } from './block/footnotes.js'
 import { renderHeading } from './block/heading.js'
 import { renderList } from './block/list.js'
@@ -84,6 +85,8 @@ function dispatch(node: RootContent, ctx: RenderContext): Line[] {
       return renderList(node, ctx)
     case 'blockquote':
       return renderQuote(node, ctx)
+    case 'code':
+      return renderCode(node, ctx)
     case 'thematicBreak':
       return renderRule(ctx)
     case 'footnoteDefinition':
