@@ -11,6 +11,8 @@ interface PackageJson {
   repository?: { type?: string; url?: string }
   homepage?: string
   bugs?: { url?: string }
+  scripts?: Record<string, string>
+  publishConfig?: { access?: string; provenance?: boolean }
   bin?: Record<string, string>
   files?: string[]
   engines?: Record<string, string>
@@ -44,6 +46,19 @@ describe('kontrak paket', () => {
 
   it('memakai ESM', () => {
     expect(pkg.type).toBe('module')
+  })
+
+  it('menjalankan typecheck, test, dan build sebelum publish', () => {
+    // Tanpa ini, `npm publish` bisa mengirim dist/ yang basi atau kode yang
+    // test-nya gagal — dan versi npm tidak bisa ditarik kembali.
+    const hook = pkg.scripts?.prepublishOnly ?? ''
+    expect(hook).toContain('typecheck')
+    expect(hook).toContain('test')
+    expect(hook).toContain('build')
+  })
+
+  it('dipublikasikan sebagai paket publik', () => {
+    expect(pkg.publishConfig?.access).toBe('public')
   })
 
   it('menunjuk ke repository, homepage, dan issue tracker', () => {
