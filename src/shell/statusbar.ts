@@ -4,15 +4,20 @@ import type { Span } from '../core/types.js'
 import { percentAt } from '../view/viewport.js'
 import type { AppState } from './app.js'
 
-/** Hint tombol yang ditampilkan di footer saat mode NORMAL. */
+/**
+ * Hint tombol di footer, dari yang paling berguna. `q quit` tidak masuk daftar
+ * ini karena selalu dicadangkan terpisah — pengguna yang tidak tahu cara keluar
+ * akan terjebak, jadi hint itu tidak boleh pernah terpotong.
+ */
 const HINTS: [string, string][] = [
   ['j/k', 'scroll'],
   ['/', 'search'],
   ['t', 'toc'],
   ['Tab', 'link'],
   ['?', 'help'],
-  ['q', 'quit'],
 ]
+
+const QUIT_HINT: [string, string] = ['q', 'quit']
 
 /** Header: judul dokumen di kiri, persentase posisi baca di kanan. */
 export function renderHeader(state: AppState, theme: Theme, width: number): Span[] {
@@ -68,10 +73,11 @@ export function renderFooter(state: AppState, theme: Theme, width: number): Span
     )
   }
 
-  // Counter match lebih penting daripada hint terakhir, jadi ruangnya
-  // dicadangkan sebelum hint diisi.
+  // Counter match dan hint keluar lebih penting daripada hint lain, jadi
+  // ruangnya dicadangkan sebelum hint biasa diisi.
   const info = state.matches.length === 0 ? '' : `${state.matchIndex + 1}/${state.matches.length} `
-  const reserved = stringWidth(info)
+  const quitWidth = stringWidth(QUIT_HINT[0]) + stringWidth(QUIT_HINT[1]) + 3
+  const reserved = stringWidth(info) + quitWidth
 
   const spans: Span[] = [{ text: ' ', style: bar }]
   const usedWidth = (): number => spans.reduce((sum, span) => sum + stringWidth(span.text), 0)
@@ -83,9 +89,16 @@ export function renderFooter(state: AppState, theme: Theme, width: number): Span
     spans.push({ text: ` ${label}  `, style: bar })
   }
 
-  if (info !== '' && usedWidth() + reserved <= width) {
-    spans.push({ text: ' '.repeat(Math.max(0, width - usedWidth() - reserved)), style: bar })
-    spans.push({ text: info, style: theme.dim })
+  const tail: Span[] = [
+    { text: QUIT_HINT[0], style: theme.statusKey },
+    { text: ` ${QUIT_HINT[1]} `, style: bar },
+  ]
+  if (info !== '') tail.push({ text: info, style: theme.dim })
+
+  const tailWidth = tail.reduce((sum, span) => sum + stringWidth(span.text), 0)
+  if (usedWidth() + tailWidth <= width) {
+    spans.push({ text: ' '.repeat(width - usedWidth() - tailWidth), style: bar })
+    spans.push(...tail)
   }
 
   return padTo(spans, width, bar)

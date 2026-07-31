@@ -5,7 +5,7 @@ import { parse } from '../../src/core/parse.js'
 import { render } from '../../src/core/render/index.js'
 import { resolveTheme } from '../../src/core/theme.js'
 import { createState, reduce, setStatus, type AppState } from '../../src/shell/app.js'
-import { buildFrame } from '../../src/shell/frame.js'
+import { buildFrame, MIN_WIDTH } from '../../src/shell/frame.js'
 import { HELP_ENTRIES } from '../../src/shell/help.js'
 import { decode } from '../../src/shell/keys.js'
 
@@ -144,9 +144,19 @@ describe('buildFrame', () => {
     expect(buildFrame(state, theme, mono)).toHaveLength(12)
   })
 
-  it('terminal sangat sempit tidak crash', () => {
+  it('terminal sangat sempit menampilkan pesan, bukan tata letak rusak', () => {
     const state = run(createState(makeDoc(DOC, 12), 12, 6), 't')
-    expect(() => buildFrame(state, theme, mono)).not.toThrow()
+    const frame = buildFrame(state, theme, mono)
+    expect(frame).toHaveLength(8)
+    expect(frame.map(stripAnsi).join('\n')).toContain('cols')
+    for (const line of frame) {
+      expect(stringWidth(stripAnsi(line).replace(/\x1b\[K$/, ''))).toBeLessThanOrEqual(12)
+    }
+  })
+
+  it('lebar tepat di batas minimum tetap merender dokumen', () => {
+    const state = createState(makeDoc(DOC, MIN_WIDTH), MIN_WIDTH, 10)
+    expect(stripAnsi(buildFrame(state, theme, mono).at(-1)!)).toContain('quit')
   })
 
   it('terminal sangat pendek tidak crash', () => {

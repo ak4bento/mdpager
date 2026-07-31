@@ -22,12 +22,24 @@ export class Screen {
   private active = false
   private restoreHooked = false
 
+  /**
+   * Sebagian PTY (misalnya yang dibuat `script`) melaporkan ukuran 0, jadi nilai
+   * nol harus ikut jatuh ke default — bukan hanya undefined. `COLUMNS`/`LINES`
+   * dihormati sebagai jalan keluar untuk lingkungan tanpa ukuran terminal.
+   */
+  private dimension(reported: number | undefined, env: string, fallback: number): number {
+    if (reported !== undefined && reported > 0) return reported
+    const fromEnv = Number(process.env[env])
+    if (Number.isInteger(fromEnv) && fromEnv > 0) return fromEnv
+    return fallback
+  }
+
   get width(): number {
-    return process.stdout.columns ?? 80
+    return this.dimension(process.stdout.columns, 'COLUMNS', 80)
   }
 
   get height(): number {
-    return process.stdout.rows ?? 24
+    return this.dimension(process.stdout.rows, 'LINES', 24)
   }
 
   /** Tinggi area konten yang tersedia untuk dokumen. */
