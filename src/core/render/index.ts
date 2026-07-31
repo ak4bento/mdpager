@@ -18,6 +18,8 @@ export interface RenderOptions {
   width: number
   theme: Theme
   path?: string
+  /** Tinggi baris yang dipesan untuk blok gambar. Default 2 (placeholder teks saja). */
+  imageRows?: number
 }
 
 function basename(path: string): string {
@@ -116,6 +118,7 @@ export function render(tree: Root, opts: RenderOptions): Doc {
     width: opts.width,
     theme: opts.theme,
     indent: 0,
+    imageRows: opts.imageRows ?? 2,
     footnoteNumber: (identifier) => numbers.get(identifier) ?? 0,
     renderBlocks: (nodes, childCtx) => nodes.flatMap((node) => dispatch(node, childCtx)),
   }

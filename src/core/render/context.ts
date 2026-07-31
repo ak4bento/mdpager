@@ -9,6 +9,12 @@ export interface RenderContext {
   theme: Theme
   /** Jumlah kolom padding kiri yang sudah dipakai oleh blok induk. */
   indent: number
+  /**
+   * Tinggi baris yang dipesan untuk satu blok gambar. Shell menaikkannya bila
+   * terminalnya bisa menggambar, supaya tata letak tidak bergeser saat gambar
+   * sungguhan digambar di atas placeholder.
+   */
+  imageRows: number
   footnoteNumber: (identifier: string) => number
   renderBlocks: (nodes: RootContent[], ctx: RenderContext) => Line[]
 }

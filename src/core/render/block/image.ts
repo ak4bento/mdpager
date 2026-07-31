@@ -14,9 +14,12 @@ function soleImage(node: Paragraph): Image | null {
 }
 
 /**
- * Menghasilkan placeholder dua baris untuk sebuah gambar. Baris pertama membawa
- * `ImageRef` sehingga shell bisa menimpanya dengan gambar sungguhan bila
- * terminalnya mendukung protokol grafis.
+ * Menghasilkan blok placeholder untuk sebuah gambar. Baris pertama membawa
+ * `ImageRef` sehingga shell bisa menimpanya dengan gambar sungguhan.
+ *
+ * Tinggi blok ditentukan `ctx.imageRows`: shell memesan ruang lebih banyak bila
+ * terminalnya bisa menggambar, sehingga tata letak dokumen tetap sama sebelum
+ * dan sesudah gambar dimuat — scroll tidak pernah melompat.
  *
  * Mengembalikan null bila paragraf bukan gambar tunggal, agar pemanggil
  * merender paragraf itu secara normal.
@@ -28,6 +31,8 @@ export function renderImageBlock(node: Paragraph, ctx: RenderContext): Line[] | 
   const alt = image.alt ?? ''
   const label = alt === '' ? '(tanpa alt)' : alt
   const width = innerWidth(ctx)
+  const rows = Math.max(2, ctx.imageRows)
+
   const first = rawLine(
     [{ text: truncateToWidth(`🖼  ${label}`, width), style: ctx.theme.dim }],
     ctx,
@@ -35,9 +40,13 @@ export function renderImageBlock(node: Paragraph, ctx: RenderContext): Line[] | 
   )
   first.image = { src: image.url, alt }
 
-  return [
+  const lines: Line[] = [
     first,
     rawLine([{ text: truncateToWidth(`   ${image.url}`, width), style: ctx.theme.dim }], ctx, 'image'),
-    blankLine(),
   ]
+  // Sisa baris dipesan agar gambar sungguhan punya ruang tanpa menggeser layout.
+  while (lines.length < rows) lines.push(rawLine([], ctx, 'image'))
+
+  lines.push(blankLine())
+  return lines
 }
