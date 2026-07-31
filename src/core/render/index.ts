@@ -10,6 +10,7 @@ import { renderList } from './block/list.js'
 import { renderParagraph } from './block/paragraph.js'
 import { renderQuote } from './block/quote.js'
 import { renderRule } from './block/rule.js'
+import { renderTable } from './block/table.js'
 import { emit } from './context.js'
 import { renderInline } from './inline.js'
 
@@ -87,6 +88,8 @@ function dispatch(node: RootContent, ctx: RenderContext): Line[] {
       return renderQuote(node, ctx)
     case 'code':
       return renderCode(node, ctx)
+    case 'table':
+      return renderTable(node, ctx)
     case 'thematicBreak':
       return renderRule(ctx)
     case 'footnoteDefinition':
