@@ -39,8 +39,13 @@ export interface Line {
   spans: Span[]
   kind: LineKind
   image?: ImageRef
-  /** Terisi hanya pada baris judul heading, dipakai saat membangun daftar isi. */
+  /** Terisi hanya pada baris pertama sebuah heading, dipakai saat membangun daftar isi. */
   headingDepth?: number
+  /**
+   * Teks heading tanpa penanda `#`. Disimpan terpisah dari span karena heading
+   * bisa terpecah beberapa baris, sementara daftar isi butuh teks utuhnya.
+   */
+  headingText?: string
 }
 
 export interface Heading {
