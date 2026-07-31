@@ -8,6 +8,9 @@ interface PackageJson {
   description?: string
   license?: string
   type?: string
+  repository?: { type?: string; url?: string }
+  homepage?: string
+  bugs?: { url?: string }
   bin?: Record<string, string>
   files?: string[]
   engines?: Record<string, string>
@@ -41,6 +44,12 @@ describe('kontrak paket', () => {
 
   it('memakai ESM', () => {
     expect(pkg.type).toBe('module')
+  })
+
+  it('menunjuk ke repository, homepage, dan issue tracker', () => {
+    expect(pkg.repository?.url).toContain('github.com/ak4bento/mdpager')
+    expect(pkg.homepage).toContain('github.com/ak4bento/mdpager')
+    expect(pkg.bugs?.url).toContain('/issues')
   })
 
   it('mendaftarkan command mdr', () => {

@@ -32,6 +32,14 @@
     "viewer"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ak4bento/mdpager.git"
+  },
+  "homepage": "https://github.com/ak4bento/mdpager#readme",
+  "bugs": {
+    "url": "https://github.com/ak4bento/mdpager/issues"
+  },
   "dependencies": {
     "chokidar": "^4.0.3",
     "remark-gfm": "^4.0.1",
